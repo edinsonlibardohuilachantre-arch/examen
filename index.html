@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduConecta · Evaluación Offline-First</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.88rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .pill-online {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .pill-offline {
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .pill-sync {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #2563eb;
+      transition: width 0.25s ease;
+    }
+
+    .content {
+      padding: 24px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    .muted {
+      color: #475569;
+      font-size: 0.92rem;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label.lbl {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .consent-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+    }
+
+    .consent-check {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-warn {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .exam-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    .timer-badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .question-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      background: #f8fafc;
+      margin-bottom: 16px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .option-item:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .save-feedback {
+      min-height: 22px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #15803d;
+      margin-bottom: 12px;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 14px;
+    }
+
+    .score-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .tag-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .tag-bad {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .metrics-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 16px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+    }
+
+    .log-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: #334155;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Indicador permanente de conectividad y sincronización (RF-04) -->
+    <div class="status-bar">
+      <div id="connIndicator" class="status-pill pill-online">● En línea</div>
+      <div id="syncStatusText">Pendientes por sincronizar: 0</div>
+      <button id="toggleSimConnBtn" class="btn-warn" type="button" style="padding: 5px 10px; font-size: 0.8rem;">
+        Simular corte / conexión
+      </button>
+    </div>
+    <div class="progress-wrap">
+      <div id="syncProgressBar" class="progress-bar"></div>
+    </div>
+
+    <div class="content">
+      <!-- 1. INGRESO (ESTUDIANTE O DOCENTE) -->
+      <section id="loginSection">
+        <h1>EduConecta · Ingreso</h1>
+        <p class="muted">Plataforma Offline-First para evaluaciones con persistencia local cifrada y Service Worker.</p>
+
+        <div class="tabs">
+          <button id="tabStudentBtn" class="tab-btn active" type="button">Estudiante</button>
+          <button id="tabTeacherBtn" class="tab-btn" type="button">Docente </button>
+        </div>
+
+        <!-- Formulario Estudiante -->
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label class="lbl" for="studentName">Nombre del estudiante</label>
+            <input id="studentName" type="text" placeholder="Ej. Valentina López" required />
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="studentEmail">Correo o identificador de sesión</label>
+            <input id="studentEmail" type="email" placeholder="estudiante@colegio.edu.co" required />
+          </div>
+
+          <div class="consent-box">
+            <strong>Finalidad y consentimiento informado :</strong>
+            <p class="muted" style="margin: 6px 0 0;">
+              Se recopilan solo los datos mínimos necesarios para gestionar el intento, respaldar respuestas
+              localmente ante cortes de red y obtener métricas agregadas y anónimas por pregunta .
+            </p>
+            <label class="consent-check">
+              <input id="consentCheckbox" type="checkbox" />
+              <span>Acepto el consentimiento informado y el tratamiento responsable de datos.</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-primary">Iniciar / Reanudar examen</button>
+          <div id="loginError" class="error-msg"></div>
+        </form>
+
+        <!-- Formulario Docente -->
+        <form id="teacherLoginForm" class="hidden" novalidate>
+          <div class="field">
+            <label class="lbl" for="teacherName">Nombre del docente</label>
+            <input id="teacherName" type="text" placeholder="Ej. Prof. Carlos Ruiz" required />
+          </div>
+          <div class="field">
+            <label class="lbl" for="teacherCode">Clave de acceso docente (DOCENTE2026)</label>
+            <input id="teacherCode" type="password" placeholder="DOCENTE2026" required />
+          </div>
+          <button type="submit" class="btn-primary">Entrar al panel docente</button>
+          <div id="teacherError" class="error-msg"></div>
+        </form>
+      </section>
+
+      <!-- 2. VISTA DE EXAMEN (RF-01, RF-02, RF-03, CU-01) -->
+      <section id="examSection" class="hidden">
+        <div class="exam-header">
+          <div>
+            <div class="muted" id="studentBadge"></div>
+            <h2 id="examTitle" style="margin: 2px 0 0;">Evaluación · Comprensión y Lógica</h2>
+          </div>
+          <div class="timer-badge" id="timerDisplay">Tiempo restante: 30:00</div>
+        </div>
+
+        <div class="question-card">
+          <div class="muted" id="questionCounter">Pregunta 1 de 4</div>
+          <h3 id="questionText" style="margin: 8px 0 14px;"></h3>
+          <div id="optionsContainer"></div>
+        </div>
+
+        <div id="saveFeedback" class="save-feedback"></div>
+        <div id="storageError" class="error-msg"></div>
+
+        <div class="actions-row">
+          <div style="display: flex; gap: 8px;">
+            <button id="prevBtn" class="btn-secondary" type="button">Anterior</button>
+            <button id="nextBtn" class="btn-primary" type="button">Siguiente</button>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button id="syncNowBtn" class="btn-secondary" type="button">Sincronizar ahora</button>
+            <button id="finishExamBtn" class="btn-success" type="button">Finalizar examen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. RESULTADOS, CORRECCIÓN Y MÉTRICAS (ESTUDIANTE) -->
+      <section id="summarySection" class="hidden">
+        <h2>Resultados de la Evaluación</h2>
+        <p class="muted" id="summaryMessage"></p>
+
+        <div class="score-banner">
+          <div>
+            <div class="muted">Calificación final</div>
+            <div id="scoreSummaryText" class="score-value">0 / 4</div>
+          </div>
+          <div id="scoreBreakdownText" class="muted" style="font-weight: 600;"></div>
+        </div>
+
+        <div class="metrics-box">
+          <h3>Revisión de respuestas correctas e incorrectas</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Pregunta</th>
+                <th>Tu respuesta</th>
+                <th>Respuesta correcta</th>
+                <th>Resultado</th>
+                <th>Tiempo</th>
+                <th>Integridad (SHA-256)</th>
+              </tr>
+            </thead>
+            <tbody id="metricsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="actions-row">
+          <button id="newAttemptBtn" class="btn-primary" type="button">Nuevo intento</button>
+          <button id="logoutBtn" class="btn-secondary" type="button">Salir</button>
+        </div>
+      </section>
+
+      <!-- 4. VISTA DOCENTE: MÉTRICAS AGREGADAS / ANÓNIMAS Y BITÁCORA (RF-05, RF-07) -->
+      <section id="teacherSection" class="hidden">
+        <div class="exam-header">
+          <div>
+            <div class="muted" id="teacherBadge"></div>
+            <h2 style="margin: 2px 0 0;">Panel Docente · Métricas Agregadas y Trazabilidad</h2>
+          </div>
+          <button id="teacherLogoutBtn" class="btn-secondary" type="button">Cerrar sesión docente</button>
+        </div>
+
+        <div class="metrics-box">
+          <h3>Análisis agregado y anónimo por pregunta </h3>
+          <p class="muted" style="margin-bottom: 8px;">
+            Por privacidad de menores, no se muestran ni exportan registros individuales de comportamiento.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Pregunta</th>
+                <th>Respuestas registradas</th>
+                <th>% Acierto agregado</th>
+                <th>Tiempo promedio (s)</th>
+              </tr>
+            </thead>
+            <tbody id="teacherMetricsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="metrics-box">
+          <h3>Bitácora de consulta según permisos </h3>
+          <ul id="auditLogList" class="log-list"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       SERVICE WORKER EMBEBIDO (Soporte Offline Real tras carga inicial)
+       ===================================================================== */
+    if ("serviceWorker" in navigator) {
+      const swCode = `
+        const CACHE_NAME = "educonecta-v1";
+        self.addEventListener("install", (event) => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll(["./"]))
+          );
+          self.skipWaiting();
+        });
+        self.addEventListener("activate", (event) => {
+          event.waitUntil(self.clients.claim());
+        });
+        self.addEventListener("fetch", (event) => {
+          if (event.request.method !== "GET") return;
+          event.respondWith(
+            caches.match(event.request).then((cached) => {
+              return cached || fetch(event.request).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                return res;
+              }).catch(() => cached);
+            })
+          );
+        });
+      `;
+      const blob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    /* =====================================================================
+       SEGURIDAD Y CIFRADO LOCAL (Web Crypto AES-GCM + SHA-256)
+       ===================================================================== */
+    async function obtenerClaveCifrado() {
+      const storedKey = sessionStorage.getItem("educonecta_aes_key");
+      if (storedKey) {
+        const raw = Uint8Array.from(atob(storedKey), (c) => c.charCodeAt(0));
+        return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+      }
+      const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+      const exported = await crypto.subtle.exportKey("raw", key);
+      const b64 = btoa(String.fromCharCode(...new Uint8Array(exported)));
+      sessionStorage.setItem("educonecta_aes_key", b64);
+      return key;
+    }
+
+    async function cifrarObjeto(obj) {
+      const key = await obtenerClaveCifrado();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(JSON.stringify(obj));
+      const cipherBuffer = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+      return {
+        iv: Array.from(iv),
+        data: Array.from(new Uint8Array(cipherBuffer))
+      };
+    }
+
+    async function descifrarObjeto(payload) {
+      if (!payload || !payload.iv || !payload.data) return payload;
+      try {
+        const key = await obtenerClaveCifrado();
+        const iv = new Uint8Array(payload.iv);
+        const data = new Uint8Array(payload.data);
+        const plainBuffer = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+        return JSON.parse(new TextDecoder().decode(plainBuffer));
+      } catch {
+        return null;
+      }
+    }
+
+    async function calcularHashSHA256(texto) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(texto);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+        .slice(0, 12);
+    }
+
+    /* =====================================================================
+       CAPA DE DOMINIO (dominio/)
+       ===================================================================== */
+    class IntentoExamen {
+      constructor({ id, examenId, estudianteId, preguntaActual = 0, tiempoRestanteSeg = 1800 }) {
+        this.id = id;
+        this.examenId = examenId;
+        this.estudianteId = estudianteId;
+        this.preguntaActual = preguntaActual;
+        this.tiempoRestanteSeg = tiempoRestanteSeg;
+      }
+    }
+
+    class Pregunta {
+      constructor({ id, enunciado, opciones, respuestaCorrecta }) {
+        this.id = id;
+        this.enunciado = enunciado;
+        this.opciones = opciones;
+        this.respuestaCorrecta = respuestaCorrecta;
+      }
+    }
+
+    class Respuesta {
+      constructor({ intentoId, preguntaId, opcion, tiempoSeg = 0, hash = "", sincronizado = false, fechaModificacion = new Date().toISOString() }) {
+        this.claveCompuesta = `${intentoId}__${preguntaId}`;
+        this.intentoId = intentoId;
+        this.preguntaId = preguntaId;
+        this.opcion = opcion;
+        this.tiempoSeg = tiempoSeg;
+        this.hash = hash;
+        this.sincronizado = sincronizado;
+        this.fechaModificacion = fechaModificacion;
+      }
+    }
+
+    /* =====================================================================
+       CAPA DE INFRAESTRUCTURA (infraestructura/RepositorioIndexedDB.js)
+       ===================================================================== */
+    class RepositorioIndexedDB {
+      constructor(dbName = "EduConectaDB_v3", version = 1) {
+        this.dbName = dbName;
+        this.version = version;
+        this.db = null;
+      }
+
+      async abrir() {
+        if (this.db) return this.db;
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(this.dbName, this.version);
+
+          request.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains("intentos")) {
+              db.createObjectStore("intentos", { keyPath: "id" });
+            }
+            if (!db.objectStoreNames.contains("respuestas")) {
+              const store = db.createObjectStore("respuestas", { keyPath: "claveCompuesta" });
+              store.createIndex("intentoId", "intentoId", { unique: false });
+            }
+            if (!db.objectStoreNames.contains("bitacora")) {
+              db.createObjectStore("bitacora", { keyPath: "id", autoIncrement: true });
+            }
+          };
+
+          request.onsuccess = () => {
+            this.db = request.result;
+            resolve(this.db);
+          };
+
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async guardarIntento(intento) {
+        const db = await this.abrir();
+        const cifrado = await cifrarObjeto(intento);
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("intentos", "readwrite");
+          tx.objectStore("intentos").put({ id: intento.id, cifrado });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async obtenerIntento(id) {
+        const db = await this.abrir();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("intentos", "readonly");
+          const req = tx.objectStore("intentos").get(id);
+          req.onsuccess = async () => {
+            if (!req.result) return resolve(null);
+            resolve(await descifrarObjeto(req.result.cifrado));
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async guardar(respuesta) {
+        const db = await this.abrir();
+        const cifrado = await cifrarObjeto(respuesta);
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("respuestas", "readwrite");
+          tx.objectStore("respuestas").put({
+            claveCompuesta: respuesta.claveCompuesta,
+            intentoId: respuesta.intentoId,
+            cifrado
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async buscarPorIntento(intentoId) {
+        const db = await this.abrir();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("respuestas", "readonly");
+          const index = tx.objectStore("respuestas").index("intentoId");
+          const req = index.getAll(intentoId);
+          req.onsuccess = async () => {
+            const filas = req.result || [];
+            const descifradas = [];
+            for (const fila of filas) {
+              const obj = await descifrarObjeto(fila.cifrado);
+              if (obj) descifradas.push(obj);
+            }
+            resolve(descifradas);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async obtenerTodasRespuestas() {
+        const db = await this.abrir();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("respuestas", "readonly");
+          const req = tx.objectStore("respuestas").getAll();
+          req.onsuccess = async () => {
+            const filas = req.result || [];
+            const descifradas = [];
+            for (const fila of filas) {
+              const obj = await descifrarObjeto(fila.cifrado);
+              if (obj) descifradas.push(obj);
+            }
+            resolve(descifradas);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async registrarBitacora(actor, accion) {
+        const db = await this.abrir();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("bitacora", "readwrite");
+          tx.objectStore("bitacora").add({
+            actor,
+            accion,
+            fecha: new Date().toLocaleString()
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async obtenerBitacora() {
+        const db = await this.abrir();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("bitacora", "readonly");
+          const req = tx.objectStore("bitacora").getAll();
+          req.onsuccess = () => resolve((req.result || []).reverse());
+          req.onerror = () => reject(req.error);
+        });
+      }
+    }
+
+    /* =====================================================================
+       CAPA DE APLICACIÓN (aplicacion/ServicioGuardado.js)
+       ===================================================================== */
+    class ServicioGuardado {
+      constructor(repositorio) {
+        this.repo = repositorio;
+      }
+
+      async guardarRespuesta({ intentoId, preguntaId, opcion, tiempoSeg }) {
+        const payload = `${intentoId}|${preguntaId}|${opcion}|${tiempoSeg}`;
+        const hash = await calcularHashSHA256(payload);
+        const respuesta = new Respuesta({
+          intentoId,
+          preguntaId,
+          opcion,
+          tiempoSeg,
+          hash,
+          sincronizado: false,
+          fechaModificacion: new Date().toISOString()
+        });
+        await this.repo.guardar(respuesta);
+        return respuesta;
+      }
+
+      async recuperarRespuestas(intentoId) {
+        return this.repo.buscarPorIntento(intentoId);
+      }
+
+      async sincronizarPendientes(intentoId, estaConectado, onProgress) {
+        const todas = await this.repo.buscarPorIntento(intentoId);
+        const pendientes = todas.filter((r) => !r.sincronizado);
+
+        if (!estaConectado || pendientes.length === 0) {
+          if (onProgress) onProgress(100);
+          return { sincronizadas: 0, pendientesRestantes: pendientes.length };
+        }
+
+        for (let i = 0; i < pendientes.length; i++) {
+          const item = pendientes[i];
+          await new Promise((r) => setTimeout(r, 180));
+          item.sincronizado = true;
+          await this.repo.guardar(item);
+          if (onProgress) {
+            onProgress(Math.round(((i + 1) / pendientes.length) * 100));
+          }
+        }
+
+        return { sincronizadas: pendientes.length, pendientesRestantes: 0 };
+      }
+    }
+
+    /* =====================================================================
+       BANCO DE PREGUNTAS
+       ===================================================================== */
+    const preguntasBanco = [
+      new Pregunta({
+        id: "P1",
+        enunciado: "¿Qué busca resolver EduConecta en colegios rurales y urbanos?",
+        opciones: [
+          "Continuidad de evaluaciones y guardado sin pérdida ante conectividad intermitente",
+          "Reemplazar el navegador por aplicaciones pesadas sin guardado local",
+          "Eliminar el consentimiento informado del proceso evaluativo"
+        ],
+        respuestaCorrecta: "Continuidad de evaluaciones y guardado sin pérdida ante conectividad intermitente"
+      }),
+      new Pregunta({
+        id: "P2",
+        enunciado: "¿Qué requisito corresponde a RF-01 y RF-02?",
+        opciones: [
+          "Guardado incremental inmediato en IndexedDB y sincronización diferida al volver la red",
+          "Guardar solo al finalizar todo el examen si hay internet",
+          "Borrar respuestas si se recarga la página"
+        ],
+        respuestaCorrecta: "Guardado incremental inmediato en IndexedDB y sincronización diferida al volver la red"
+      }),
+      new Pregunta({
+        id: "P3",
+        enunciado: "¿Cómo se protege la integridad y privacidad de las respuestas?",
+        opciones: [
+          "Con hashing de integridad, cifrado local y métricas agregadas/anónimas con consentimiento",
+          "Exportando registros individuales de comportamiento de menores sin autorización",
+          "Usando el tiempo por pregunta para acusar automáticamente sin contexto"
+        ],
+        respuestaCorrecta: "Con hashing de integridad, cifrado local y métricas agregadas/anónimas con consentimiento"
+      }),
+      new Pregunta({
+        id: "P4",
+        enunciado: "¿Qué debe conservarse al reanudar tras una recarga o corte (RF-03)?",
+        opciones: [
+          "La pregunta actual, las respuestas guardadas y el tiempo restante",
+          "Solo el nombre del estudiante sin respuestas",
+          "Únicamente la última opción marcada"
+        ],
+        respuestaCorrecta: "La pregunta actual, las respuestas guardadas y el tiempo restante"
+      })
+    ];
+
+    const repo = new RepositorioIndexedDB();
+    const servicioGuardado = new ServicioGuardado(repo);
+
+    let intentoActual = null;
+    let respuestasMap = new Map();
+    let simulacionOffline = false;
+    let timerInterval = null;
+    let questionStartTime = Date.now();
+
+    const loginSection = document.getElementById("loginSection");
+    const examSection = document.getElementById("examSection");
+    const summarySection = document.getElementById("summarySection");
+    const teacherSection = document.getElementById("teacherSection");
+    const connIndicator = document.getElementById("connIndicator");
+    const syncStatusText = document.getElementById("syncStatusText");
+    const syncProgressBar = document.getElementById("syncProgressBar");
+    const toggleSimConnBtn = document.getElementById("toggleSimConnBtn");
+
+    function estaEnLinea() {
+      return navigator.onLine && !simulacionOffline;
+    }
+
+    async function actualizarEstadoRedYSincronizar() {
+      const online = estaEnLinea();
+      if (!online) {
+        connIndicator.className = "status-pill pill-offline";
+        connIndicator.textContent = "● Sin conexión (Guardado local)";
+      } else {
+        connIndicator.className = "status-pill pill-online";
+        connIndicator.textContent = "● En línea";
+      }
+
+      if (!intentoActual) return;
+
+      const todas = await servicioGuardado.recuperarRespuestas(intentoActual.id);
+      const pendientes = todas.filter((r) => !r.sincronizado).length;
+      syncStatusText.textContent = `Pendientes por sincronizar: ${pendientes}`;
+
+      if (online && pendientes > 0) {
+        connIndicator.className = "status-pill pill-sync";
+        connIndicator.textContent = "↻ Sincronizando...";
+        await servicioGuardado.sincronizarPendientes(intentoActual.id, true, (pct) => {
+          syncProgressBar.style.width = `${pct}%`;
+        });
+        const actualizadas = await servicioGuardado.recuperarRespuestas(intentoActual.id);
+        actualizadas.forEach((r) => respuestasMap.set(r.preguntaId, r));
+        syncStatusText.textContent = "Pendientes por sincronizar: 0";
+        connIndicator.className = "status-pill pill-online";
+        connIndicator.textContent = "● En línea (Sincronizado)";
+        setTimeout(() => { syncProgressBar.style.width = "0%"; }, 800);
+      }
+    }
+
+    function formatearTiempo(seg) {
+      const m = String(Math.floor(seg / 60)).padStart(2, "0");
+      const s = String(seg % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function iniciarTemporizador() {
+      clearInterval(timerInterval);
+      const timerDisplay = document.getElementById("timerDisplay");
+      timerDisplay.textContent = `Tiempo restante: ${formatearTiempo(intentoActual.tiempoRestanteSeg)}`;
+
+      timerInterval = setInterval(async () => {
+        if (!intentoActual) return;
+        intentoActual.tiempoRestanteSeg = Math.max(0, intentoActual.tiempoRestanteSeg - 1);
+        timerDisplay.textContent = `Tiempo restante: ${formatearTiempo(intentoActual.tiempoRestanteSeg)}`;
+        await repo.guardarIntento(intentoActual);
+
+        if (intentoActual.tiempoRestanteSeg === 0) {
+          clearInterval(timerInterval);
+          await mostrarResumen("Tiempo finalizado. Aquí tienes la revisión de tus respuestas.");
+        }
+      }, 1000);
+    }
+
+    function acumularTiempoPreguntaActual() {
+      const preg = preguntasBanco[intentoActual.preguntaActual];
+      const transcurrido = Math.max(1, Math.round((Date.now() - questionStartTime) / 1000));
+      const previa = respuestasMap.get(preg.id);
+      const nuevoTiempo = (previa ? previa.tiempoSeg : 0) + transcurrido;
+      questionStartTime = Date.now();
+      return { preg, nuevoTiempo, previa };
+    }
+
+    function renderizarPregunta() {
+      const idx = intentoActual.preguntaActual;
+      const preg = preguntasBanco[idx];
+      const guardada = respuestasMap.get(preg.id);
+
+      document.getElementById("questionCounter").textContent = `Pregunta ${idx + 1} de ${preguntasBanco.length}`;
+      document.getElementById("questionText").textContent = preg.enunciado;
+      document.getElementById("prevBtn").disabled = idx === 0;
+      document.getElementById("nextBtn").textContent = idx === preguntasBanco.length - 1 ? "Finalizar y calificar" : "Siguiente";
+      document.getElementById("storageError").textContent = "";
+
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+
+      preg.opciones.forEach((opText, i) => {
+        const label = document.createElement("label");
+        label.className = "option-item";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `pregunta_${preg.id}`;
+        radio.value = opText;
+        radio.checked = guardada ? guardada.opcion === opText : false;
+
+        radio.addEventListener("change", async () => {
+          const { nuevoTiempo } = acumularTiempoPreguntaActual();
+          try {
+            const respGuardada = await servicioGuardado.guardarRespuesta({
+              intentoId: intentoActual.id,
+              preguntaId: preg.id,
+              opcion: opText,
+              tiempoSeg: nuevoTiempo
+            });
+            respuestasMap.set(preg.id, respGuardada);
+            document.getElementById("saveFeedback").textContent =
+              `Respuesta guardada (${preg.id} · hash ${respGuardada.hash})`;
+            await actualizarEstadoRedYSincronizar();
+          } catch {
+            document.getElementById("storageError").textContent =
+              "Error de almacenamiento local. Reintenta seleccionar la opción.";
+          }
+        });
+
+        const span = document.createElement("span");
+        span.textContent = `${String.fromCharCode(65 + i)}. ${opText}`;
+
+        label.appendChild(radio);
+        label.appendChild(span);
+        optionsContainer.appendChild(label);
+      });
+
+      questionStartTime = Date.now();
+    }
+
+    async function cargarExamen(estudianteId, nombre, forzarNuevo = false) {
+      const intentoId = `intento_${estudianteId}_educonecta`;
+      let intento = forzarNuevo ? null : await repo.obtenerIntento(intentoId);
+
+      if (!intento) {
+        intento = new IntentoExamen({
+          id: intentoId,
+          examenId: "educonecta_eval",
+          estudianteId,
+          preguntaActual: 0,
+          tiempoRestanteSeg: 1800
+        });
+        await repo.guardarIntento(intento);
+      }
+
+      intentoActual = intento;
+      const recuperadas = await servicioGuardado.recuperarRespuestas(intento.id);
+      respuestasMap.clear();
+      recuperadas.forEach((r) => respuestasMap.set(r.preguntaId, r));
+
+      loginSection.classList.add("hidden");
+      summarySection.classList.add("hidden");
+      teacherSection.classList.add("hidden");
+      examSection.classList.remove("hidden");
+
+      document.getElementById("studentBadge").textContent = `Estudiante: ${nombre} (${estudianteId})`;
+      document.getElementById("saveFeedback").textContent =
+        recuperadas.length > 0 ? `Se recuperaron ${recuperadas.length} respuesta(s) cifrada(s).` : "";
+
+      iniciarTemporizador();
+      renderizarPregunta();
+      await actualizarEstadoRedYSincronizar();
+    }
+
+    async function mostrarResumen(mensaje) {
+      clearInterval(timerInterval);
+      if (intentoActual) {
+        await actualizarEstadoRedYSincronizar();
+      }
+      examSection.classList.add("hidden");
+      summarySection.classList.remove("hidden");
+      document.getElementById("summaryMessage").textContent = mensaje;
+
+      const tbody = document.getElementById("metricsTableBody");
+      tbody.innerHTML = "";
+
+      let correctas = 0;
+      let incorrectas = 0;
+
+      preguntasBanco.forEach((p) => {
+        const r = respuestasMap.get(p.id);
+        const opcionUsuario = r ? r.opcion : "Sin responder";
+        const esCorrecta = r && r.opcion === p.respuestaCorrecta;
+
+        if (esCorrecta) correctas++;
+        else incorrectas++;
+
+        const estadoHtml = esCorrecta
+          ? `<span class="tag-ok">✔ Correcta</span>`
+          : `<span class="tag-bad">✘ Incorrecta</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${p.id}:</strong> ${p.enunciado}</td>
+          <td>${opcionUsuario}</td>
+          <td>${p.respuestaCorrecta}</td>
+          <td>${estadoHtml}</td>
+          <td>${r ? r.tiempoSeg : 0} s</td>
+          <td><code>${r ? r.hash : "—"}</code></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const porcentaje = Math.round((correctas / preguntasBanco.length) * 100);
+      document.getElementById("scoreSummaryText").textContent = `${correctas} / ${preguntasBanco.length} (${porcentaje}%)`;
+      document.getElementById("scoreBreakdownText").textContent =
+        `Correctas: ${correctas} · Incorrectas o sin responder: ${incorrectas}`;
+    }
+
+    async function abrirPanelDocente(docenteNombre) {
+      clearInterval(timerInterval);
+      await repo.registrarBitacora(docenteNombre, "Consultó métricas agregadas y anónimas (RF-05 / RF-07)");
+
+      const todasRespuestas = await repo.obtenerTodasRespuestas();
+      const bitacora = await repo.obtenerBitacora();
+
+      loginSection.classList.add("hidden");
+      examSection.classList.add("hidden");
+      summarySection.classList.add("hidden");
+      teacherSection.classList.remove("hidden");
+
+      document.getElementById("teacherBadge").textContent = `Docente autorizado: ${docenteNombre}`;
+
+      const tbody = document.getElementById("teacherMetricsBody");
+      tbody.innerHTML = "";
+
+      preguntasBanco.forEach((p) => {
+        const resPreg = todasRespuestas.filter((r) => r.preguntaId === p.id);
+        const total = resPreg.length;
+        const aciertos = resPreg.filter((r) => r.opcion === p.respuestaCorrecta).length;
+        const pctAcierto = total > 0 ? `${Math.round((aciertos / total) * 100)}%` : "Sin datos";
+        const promTiempo = total > 0
+          ? `${(resPreg.reduce((acc, item) => acc + (item.tiempoSeg || 0), 0) / total).toFixed(1)} s`
+          : "0.0 s";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${p.id}:</strong> ${p.enunciado}</td>
+          <td>${total}</td>
+          <td>${pctAcierto}</td>
+          <td>${promTiempo}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const logList = document.getElementById("auditLogList");
+      logList.innerHTML = "";
+      bitacora.slice(0, 8).forEach((entry) => {
+        const li = document.createElement("li");
+        li.textContent = `[${entry.fecha}] ${entry.actor} — ${entry.accion}`;
+        logList.appendChild(li);
+      });
+    }
+
+    // Cambio de pestaña Estudiante / Docente
+    const tabStudentBtn = document.getElementById("tabStudentBtn");
+    const tabTeacherBtn = document.getElementById("tabTeacherBtn");
+    const loginForm = document.getElementById("loginForm");
+    const teacherLoginForm = document.getElementById("teacherLoginForm");
+
+    tabStudentBtn.addEventListener("click", () => {
+      tabStudentBtn.classList.add("active");
+      tabTeacherBtn.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      teacherLoginForm.classList.add("hidden");
+    });
+
+    tabTeacherBtn.addEventListener("click", () => {
+      tabTeacherBtn.classList.add("active");
+      tabStudentBtn.classList.remove("active");
+      teacherLoginForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("studentName").value.trim();
+      const correo = document.getElementById("studentEmail").value.trim().toLowerCase();
+      const acepto = document.getElementById("consentCheckbox").checked;
+      const loginError = document.getElementById("loginError");
+
+      if (!nombre || !correo.includes("@")) {
+        loginError.textContent = "Ingresa un nombre válido y un correo electrónico.";
+        return;
+      }
+      if (!acepto) {
+        loginError.textContent = "Debes aceptar el consentimiento informado para continuar.";
+        return;
+      }
+
+      loginError.textContent = "";
+      localStorage.setItem("educonecta_sesion", JSON.stringify({ rol: "estudiante", nombre, correo }));
+      await cargarExamen(correo, nombre, false);
+    });
+
+    teacherLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("teacherName").value.trim() || "Docente";
+      const clave = document.getElementById("teacherCode").value.trim();
+      const teacherError = document.getElementById("teacherError");
+
+      if (clave !== "DOCENTE2026") {
+        teacherError.textContent = "Clave docente inválida. Usa DOCENTE2026 para la prueba.";
+        return;
+      }
+
+      teacherError.textContent = "";
+      localStorage.setItem("educonecta_sesion", JSON.stringify({ rol: "docente", nombre }));
+      await abrirPanelDocente(nombre);
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", async () => {
+      if (intentoActual.preguntaActual > 0) {
+        intentoActual.preguntaActual -= 1;
+        await repo.guardarIntento(intentoActual);
+        renderizarPregunta();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", async () => {
+      if (intentoActual.preguntaActual < preguntasBanco.length - 1) {
+        intentoActual.preguntaActual += 1;
+        await repo.guardarIntento(intentoActual);
+        renderizarPregunta();
+      } else {
+        await mostrarResumen("Evaluación finalizada. Aquí tienes el detalle de respuestas correctas e incorrectas.");
+      }
+    });
+
+    document.getElementById("syncNowBtn").addEventListener("click", async () => {
+      await actualizarEstadoRedYSincronizar();
+    });
+
+    document.getElementById("finishExamBtn").addEventListener("click", async () => {
+      await mostrarResumen("Evaluación finalizada. Aquí tienes el detalle de respuestas correctas e incorrectas.");
+    });
+
+    document.getElementById("newAttemptBtn").addEventListener("click", async () => {
+      const sesion = JSON.parse(localStorage.getItem("educonecta_sesion") || "{}");
+      if (sesion.correo) {
+        await cargarExamen(sesion.correo, sesion.nombre, true);
+      }
+    });
+
+    function cerrarSesionGeneral() {
+      clearInterval(timerInterval);
+      localStorage.removeItem("educonecta_sesion");
+      summarySection.classList.add("hidden");
+      examSection.classList.add("hidden");
+      teacherSection.classList.add("hidden");
+      loginSection.classList.remove("hidden");
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", cerrarSesionGeneral);
+    document.getElementById("teacherLogoutBtn").addEventListener("click", cerrarSesionGeneral);
+
+    toggleSimConnBtn.addEventListener("click", async () => {
+      simulacionOffline = !simulacionOffline;
+      toggleSimConnBtn.textContent = simulacionOffline ? "Restaurar conexión" : "Simular corte / conexión";
+      await actualizarEstadoRedYSincronizar();
+    });
+
+    window.addEventListener("online", actualizarEstadoRedYSincronizar);
+    window.addEventListener("offline", actualizarEstadoRedYSincronizar);
+
+    (async function init() {
+      const sesionGuardada = localStorage.getItem("educonecta_sesion");
+      if (sesionGuardada) {
+        const sesion = JSON.parse(sesionGuardada);
+        if (sesion.rol === "docente") {
+          await abrirPanelDocente(sesion.nombre);
+        } else if (sesion.correo) {
+          await cargarExamen(sesion.correo, sesion.nombre, false);
+        }
+      } else {
+        await actualizarEstadoRedYSincronizar();
+      }
+    })();
+  </script>
+</body>
+</html>
